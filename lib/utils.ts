@@ -71,12 +71,12 @@ export function computeSummary(expenses: Expense[]): SpendingSummary {
 }
 
 export function exportToCsv(expenses: Expense[]): void {
-  const header = ['Date', 'Category', 'Description', 'Amount'];
+  const header = ['Date', 'Category', 'Amount', 'Description'];
   const rows = expenses.map((e) => [
     e.date,
     e.category,
-    `"${e.description.replace(/"/g, '""')}"`,
     e.amount.toFixed(2),
+    `"${e.description.replace(/"/g, '""')}"`,
   ]);
   const csv = [header, ...rows].map((r) => r.join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv' });

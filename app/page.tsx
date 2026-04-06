@@ -3,12 +3,13 @@
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useExpenses } from '@/lib/useExpenses';
-import { computeSummary, exportToCsv } from '@/lib/utils';
+import { computeSummary } from '@/lib/utils';
 import SummaryCards from '@/components/SummaryCards';
 import SpendingChart from '@/components/SpendingChart';
 import ExpenseList from '@/components/ExpenseList';
 import ExpenseModal from '@/components/ExpenseModal';
 import DeleteConfirmModal from '@/components/DeleteConfirmModal';
+import ExportHub from '@/components/ExportHub';
 import { Expense, ExpenseFormData } from '@/lib/types';
 
 export default function DashboardPage() {
@@ -17,6 +18,7 @@ export default function DashboardPage() {
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [showExportHub, setShowExportHub] = useState(false);
 
   const summary = useMemo(() => computeSummary(expenses), [expenses]);
   const recentExpenses = useMemo(
@@ -51,15 +53,15 @@ export default function DashboardPage() {
         </div>
         <div className="flex gap-2">
           <button
-            onClick={() => exportToCsv(expenses)}
+            onClick={() => setShowExportHub(true)}
             disabled={expenses.length === 0}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-100 transition disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                 d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
-            <span className="hidden sm:inline">Export CSV</span>
+            Export Hub
           </button>
           <button
             onClick={() => setShowAddModal(true)}
@@ -105,6 +107,9 @@ export default function DashboardPage() {
       )}
       {deletingId && (
         <DeleteConfirmModal onConfirm={handleDelete} onCancel={() => setDeletingId(null)} />
+      )}
+      {showExportHub && (
+        <ExportHub expenses={expenses} onClose={() => setShowExportHub(false)} />
       )}
     </div>
   );
